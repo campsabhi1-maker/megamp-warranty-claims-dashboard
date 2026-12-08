@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Megamp | Battery Warranty Claims Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --new-bg: #e0f2fe;
+      --new-text: #0369a1;
+      --insp-bg: #fef3c7;
+      --insp-text: #b45309;
+      --app-bg: #dcfce7;
+      --app-text: #15803d;
+      --rej-bg: #fee2e2;
+      --rej-text: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+    header p { font-size: 0.875rem; color: var(--muted); }
+    .brand-badge {
+      background: var(--text);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06); }
+    .card.active { border: 2px solid var(--primary); }
+    .card .label { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .card .count { font-size: 1.85rem; font-weight: 700; margin-top: 6px; }
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--primary); }
+    .filter-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .filter-btn:hover { background: #e2e8f0; }
+    .filter-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th {
+      background: #f8fafc;
+      padding: 12px 16px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.85rem; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-New { background: var(--new-bg); color: var(--new-text); }
+    .badge-Inspection { background: var(--insp-bg); color: var(--insp-text); }
+    .badge-Approved { background: var(--app-bg); color: var(--app-text); }
+    .badge-Rejected { background: var(--rej-bg); color: var(--rej-text); }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn-next { background: var(--primary); color: #fff; }
+    .btn-approve { background: #16a34a; color: #fff; }
+    .btn-reject { background: #dc2626; color: #fff; }
+    .done-label { font-size: 0.8rem; color: var(--muted); font-style: italic; }
+    .empty { text-align: center; padding: 36px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Battery Warranty Claims Dashboard</h1>
+        <p>Internal Service &amp; Quality Assurance Operations Portal</p>
+      </div>
+      <span class="brand-badge">MEGAMP SYSTEMS</span>
+    </header>
+
+    <section class="cards" id="summaryCards"></section>
+
+    <section class="controls">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-box"
+        placeholder="Search by Claim No (e.g. WC-1001) or Serial (e.g. MB12-...)..."
+      />
+      <div class="filter-group" id="filterButtons">
+        <button class="filter-btn active" data-status="All">All</button>
+        <button class="filter-btn" data-status="New">New</button>
+        <button class="filter-btn" data-status="Inspection">Inspection</button>
+        <button class="filter-btn" data-status="Approved">Approved</button>
+        <button class="filter-btn" data-status="Rejected">Rejected</button>
+      </div>
+    </section>
+
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Claim No</th>
+            <th>Battery Serial</th>
+            <th>Model</th>
+            <th>City</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="claimsBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty" style="display: none;">No matching warranty claims found.</div>
+    </section>
+  </div>
+
+  <script>
+    const claims = [
+      { claimNo: "WC-1001", serial: "MB12-240518-0042", model: "MB-12V-100Ah", city: "Mysuru", date: "2026-11-28", status: "Inspection" },
+      { claimNo: "WC-1002", serial: "MB12-240602-0119", model: "MB-12V-150Ah", city: "Bengaluru", date: "2026-11-29", status: "New" },
+      { claimNo: "WC-1003", serial: "MB24-240411-0087", model: "MB-24V-200Ah", city: "Chennai", date: "2026-11-25", status: "Approved" },
+      { claimNo: "WC-1004", serial: "MB12-240319-0204", model: "MB-12V-100Ah", city: "Hubballi", date: "2026-11-22", status: "Rejected" },
+      { claimNo: "WC-1005", serial: "MB48-240710-0015", model: "MB-48V-100Ah", city: "Hyderabad", date: "2026-11-30", status: "New" },
+      { claimNo: "WC-1006", serial: "MB12-240529-0093", model: "MB-12V-150Ah", city: "Mangaluru", date: "2026-11-27", status: "Inspection" },
+      { claimNo: "WC-1007", serial: "MB24-240615-0141", model: "MB-24V-100Ah", city: "Pune", date: "2026-11-24", status: "Approved" },
+      { claimNo: "WC-1008", serial: "MB12-240801-0312", model: "MB-12V-100Ah", city: "Bengaluru", date: "2026-12-01", status: "New" },
+      { claimNo: "WC-1009", serial: "MB48-240504-0061", model: "MB-48V-150Ah", city: "Coimbatore", date: "2026-11-26", status: "Inspection" },
+      { claimNo: "WC-1010", serial: "MB12-240228-0178", model: "MB-12V-200Ah", city: "Kochi", date: "2026-11-20", status: "Rejected" },
+      { claimNo: "WC-1011", serial: "MB24-240722-0054", model: "MB-24V-200Ah", city: "Mysuru", date: "2026-12-02", status: "New" },
+      { claimNo: "WC-1012", serial: "MB12-240618-0229", model: "MB-12V-150Ah", city: "Belagavi", date: "2026-11-23", status: "Approved" },
+      { claimNo: "WC-1013", serial: "MB48-240814-0099", model: "MB-48V-100Ah", city: "Chennai", date: "2026-12-03", status: "Inspection" },
+      { claimNo: "WC-1014", serial: "MB12-240705-0183", model: "MB-12V-100Ah", city: "Bengaluru", date: "2026-12-04", status: "New" },
+      { claimNo: "WC-1015", serial: "MB24-240512-0076", model: "MB-24V-150Ah", city: "Hyderabad", date: "2026-11-21", status: "Approved" }
+    ];
+
+    let activeFilter = "All";
+    let searchQuery = "";
+
+    const summaryCardsEl = document.getElementById("summaryCards");
+    const claimsBodyEl = document.getElementById("claimsBody");
+    const emptyStateEl = document.getElementById("emptyState");
+    const searchInputEl = document.getElementById("searchInput");
+    const filterButtonsEl = document.getElementById("filterButtons");
+
+    function updateStatus(claimNo, newStatus) {
+      const claim = claims.find(c => c.claimNo === claimNo);
+      if (claim) {
+        claim.status = newStatus;
+        render();
+      }
+    }
+
+    function setFilter(status) {
+      activeFilter = status;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.status === status);
+      });
+      render();
+    }
+
+    function renderSummary() {
+      const counts = {
+        All: claims.length,
+        New: claims.filter(c => c.status === "New").length,
+        Inspection: claims.filter(c => c.status === "Inspection").length,
+        Approved: claims.filter(c => c.status === "Approved").length,
+        Rejected: claims.filter(c => c.status === "Rejected").length
+      };
+
+      const cards = [
+        { key: "All", label: "Total Claims" },
+        { key: "New", label: "New" },
+        { key: "Inspection", label: "Inspection" },
+        { key: "Approved", label: "Approved" },
+        { key: "Rejected", label: "Rejected" }
+      ];
+
+      summaryCardsEl.innerHTML = cards.map(card => `
+        <div class="card ${activeFilter === card.key ? "active" : ""}" onclick="setFilter('${card.key}')">
+          <div class="label">${card.label}</div>
+          <div class="count">${counts[card.key]}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderActionButtons(claim) {
+      if (claim.status === "New") {
+        return `<button class="btn btn-next" onclick="updateStatus('${claim.claimNo}', 'Inspection')">Move to Inspection</button>`;
+      }
+      if (claim.status === "Inspection") {
+        return `
+          <div class="actions">
+            <button class="btn btn-approve" onclick="updateStatus('${claim.claimNo}', 'Approved')">Approve</button>
+            <button class="btn btn-reject" onclick="updateStatus('${claim.claimNo}', 'Rejected')">Reject</button>
+          </div>
+        `;
+      }
+      return `<span class="done-label">Closed (${claim.status})</span>`;
+    }
+
+    function renderTable() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = claims.filter(c => {
+        const matchesStatus = activeFilter === "All" || c.status === activeFilter;
+        const matchesQuery = !q || c.claimNo.toLowerCase().includes(q) || c.serial.toLowerCase().includes(q);
+        return matchesStatus && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        claimsBodyEl.innerHTML = "";
+        emptyStateEl.style.display = "block";
+        return;
+      }
+
+      emptyStateEl.style.display = "none";
+      claimsBodyEl.innerHTML = filtered.map(c => `
+        <tr>
+          <td class="mono"><strong>${c.claimNo}</strong></td>
+          <td class="mono">${c.serial}</td>
+          <td>${c.model}</td>
+          <td>${c.city}</td>
+          <td>${c.date}</td>
+          <td><span class="badge badge-${c.status}">${c.status}</span></td>
+          <td>${renderActionButtons(c)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function render() {
+      renderSummary();
+      renderTable();
+    }
+
+    searchInputEl.addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderTable();
+    });
+
+    filterButtonsEl.addEventListener("click", e => {
+      if (e.target.matches(".filter-btn")) {
+        setFilter(e.target.dataset.status);
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

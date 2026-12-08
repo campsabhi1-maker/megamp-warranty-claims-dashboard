@@ -1,0 +1,11 @@
+MEGAMP BATTERY WARRANTY CLAIMS DASHBOARD — ENGINEERING NOTES
+
+1. WHAT I WOULD ADD WITH MORE TIME
+- Persistent Storage & Optimistic UI: Connect the dashboard to the REST API (POST/PATCH endpoints) with loading skeletons, toast notifications, and automatic rollback if a status update fails.
+- Claim Detail Drawer & Photo Evidence: Clicking a claim row would open a slide-over drawer displaying customer contact info, battery manufacturing batch date, technician diagnostic notes, and uploaded voltage test photos.
+- Automatic Warranty Eligibility Check: Cross-reference the battery serial's manufacturing/sale date against the model's warranty period (e.g., 24 or 36 months) to automatically flag out-of-warranty claims upon intake.
+- Audit Trail Timeline: Display a chronological history inside each claim showing who moved the claim from New -> Inspection -> Approved/Rejected, along with timestamps and mandatory rejection reasons.
+- CSV Export & Pagination: Add server-side pagination, date-range filtering, and one-click CSV export for monthly quality-assurance reporting.
+
+2. AI TOOLS USED
+- Gemini was used to assist in structuring the responsive CSS grid/table layout, generating realistic sample battery serial numbers, and refining the one-page backend schema documentation. All HTML, JavaScript state logic, and architectural decisions were reviewed and verified manually.
